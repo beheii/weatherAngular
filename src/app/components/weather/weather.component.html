@@ -1,0 +1,225 @@
+<div class="weather-app">
+  <div class="app-header">
+    <h1 class="app-title">
+      <svg class="title-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+        <circle cx="12" cy="10" r="3"></circle>
+      </svg>
+      Weather Forecast
+    </h1>
+    
+    <div class="search-container">
+      <div class="search-box">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input 
+          type="text" 
+          [value]="cityName()" 
+          (input)="cityName.set($any($event.target).value)"
+          placeholder="Search for a city..."
+          (keyup.enter)="searchByCity()"
+          [disabled]="loading()"
+          class="search-input"
+        />
+        <button (click)="searchByCity()" [disabled]="loading()" class="search-btn">
+          @if (loading()) {
+            <span class="spinner"></span>
+          } @else {
+            Search
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner-large"></div>
+      <p>Loading weather data...</p>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-state">
+      <p>{{ error() }}</p>
+    </div>
+  }
+
+  @if (weatherData(); as weather) {
+    <div class="weather-content">
+      <!-- Main Weather Card -->
+      <div class="main-weather-card">
+        <div class="location-header">
+          <div class="location-info">
+            <h2 class="city-name">{{ weather.name }}</h2>
+            <p class="country-code">{{ weather.sys.country }}</p>
+          </div>
+          <div class="temperature-section">
+            <div class="temperature-row">
+              <div class="main-temp">
+                <span class="temp-value">{{ Math.round(weather.main.temp) }}</span>
+                <span class="temp-unit">°C</span>
+              </div>
+              <p class="feels-like">Feels like {{ Math.round(weather.main.feels_like) }}°C</p>
+              <p class="weather-description">{{ weather.weather[0].description | titlecase }}</p>
+            </div>
+            <div class="temp-range">
+              <div class="range-item">
+                <span>Max: {{ Math.round(weather.main.temp_max) }}°</span>
+              </div>
+              <div class="range-item">
+                <span>Min: {{ Math.round(weather.main.temp_min) }}°</span>
+              </div>
+            </div>
+          </div>
+          <div class="weather-icon-container">
+            <img 
+              [src]="'https://openweathermap.org/img/wn/' + weather.weather[0].icon + '@2x.png'"
+              [alt]="weather.weather[0].description"
+              class="weather-icon"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Weather Details Grid -->
+      <div class="details-grid">
+        <!-- Wind Card -->
+        <div class="detail-card">
+          <div class="card-icon wind-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+            </svg>
+          </div>
+          <div class="card-content">
+            <p class="card-label">Wind</p>
+            <p class="card-value">{{ weather.wind.speed }} m/s</p>
+            <p class="card-subvalue">{{ getWindDirection(weather.wind.deg) }}</p>
+            @if (weather.wind.gust) {
+              <p class="card-extra">Gust: {{ weather.wind.gust }} m/s</p>
+            }
+          </div>
+        </div>
+
+        <!-- Humidity Card -->
+        <div class="detail-card">
+          <div class="card-icon humidity-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            </svg>
+          </div>
+          <div class="card-content">
+            <p class="card-label">Humidity</p>
+            <p class="card-value">{{ weather.main.humidity }}%</p>
+            <div class="humidity-bar">
+              <div class="humidity-fill" [style.width.%]="weather.main.humidity"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pressure Card -->
+        <div class="detail-card">
+          <div class="card-icon pressure-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"></path>
+            </svg>
+          </div>
+          <div class="card-content">
+            <p class="card-label">Pressure</p>
+            <p class="card-value">{{ weather.main.pressure }} hPa</p>
+            <p class="card-subvalue">{{ getPressureStatus(weather.main.pressure) }}</p>
+          </div>
+        </div>
+
+        <!-- Visibility Card -->
+        <div class="detail-card">
+          <div class="card-icon visibility-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </div>
+          <div class="card-content">
+            <p class="card-label">Visibility</p>
+            <p class="card-value">{{ (weather.visibility / 1000).toFixed(1) }} km</p>
+            <p class="card-subvalue">{{ getVisibilityStatus(weather.visibility) }}</p>
+          </div>
+        </div>
+
+        <!-- Cloud Coverage Card -->
+        <div class="detail-card">
+          <div class="card-icon cloud-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+            </svg>
+          </div>
+          <div class="card-content">
+            <p class="card-label">Clouds</p>
+            <p class="card-value">{{ weather.clouds.all }}%</p>
+            <div class="cloud-bar">
+              <div class="cloud-fill" [style.width.%]="weather.clouds.all"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sunrise/Sunset Card -->
+        <div class="detail-card sun-card">
+          <div class="card-icon sun-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 1v6m0 6v6m9-9h-6m-6 0H3"></path>
+            </svg>
+          </div>
+          <div class="card-content">
+            <p class="card-label">Sun</p>
+            <div class="sun-times">
+              <div class="sun-time-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="5"></circle>
+                  <path d="M12 1v6m0 6v6m9-9h-6m-6 0H3"></path>
+                </svg>
+                <div>
+                  <p class="sun-label">Sunrise</p>
+                  <p class="sun-time">{{ getTimeString(weather.sys.sunrise, weather.timezone) }}</p>
+                </div>
+              </div>
+              <div class="sun-time-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <div>
+                  <p class="sun-label">Sunset</p>
+                  <p class="sun-time">{{ getTimeString(weather.sys.sunset, weather.timezone) }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Info Card -->
+      <div class="info-card">
+        <div class="info-item">
+          <span class="info-label">Last Updated</span>
+          <span class="info-value">{{ getDateTimeString(weather.dt, weather.timezone) }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Timezone</span>
+          <span class="info-value">{{ getTimezoneString(weather.timezone) }}</span>
+        </div>
+        @if (weather.weather.length > 1) {
+          <div class="info-item full-width">
+            <span class="info-label">Conditions</span>
+            <div class="conditions-list">
+              @for (condition of weather.weather; track condition.id) {
+                <span class="condition-badge">{{ condition.main }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
