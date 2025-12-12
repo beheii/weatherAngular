@@ -1,0 +1,12 @@
+<div class="user-dashboard">
+  <header class="dashboard-header">
+    <div class="user-info">
+      <span class="welcome-text">Welcome, {{ authService.currentUser()?.email }} </span>
+      <button (click)="logout()" class="btn-logout">Logout</button>
+    </div>
+  </header>
+  <main class="dashboard-content">
+    <app-weather />
+  </main>
+</div>
+

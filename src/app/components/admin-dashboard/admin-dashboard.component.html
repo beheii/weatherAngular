@@ -1,0 +1,102 @@
+<div class="admin-dashboard">
+  <header class="dashboard-header">
+    <div class="user-info">
+      <span class="welcome-text">Welcome, {{ authService.currentUser()?.email }}</span>
+      <button (click)="logout()" class="btn-logout">Logout</button>
+    </div>
+  </header>
+  <main class="dashboard-content">
+    <div class="admin-panel">
+      <!-- User List Section -->
+      <div class="users-section">
+        <h3>Users Management</h3>
+        
+        @if (isLoading()) {
+          <div class="loading">Loading users...</div>
+        } @else {
+          <div class="users-table-container">
+            <table class="users-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>ID</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (users().length === 0) {
+                  <tr>
+                    <td colspan="4" class="no-data">No users found</td>
+                  </tr>
+                } @else {
+                  @for (user of users(); track user.userId; let i = $index) {
+                    <tr>
+                      <td>{{ (currentPage() - 1) * pageSize() + i + 1 }}</td>
+                      <td>{{ user.userId }}</td>
+                      <td>{{ user.email }}</td>
+                      <td>
+                        <span class="role-badge" [class.admin]="user.role === 'Admin'">
+                          {{ user.role }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Controls -->
+          @if (totalPages() > 1) {
+            <div class="pagination">
+              <button 
+                (click)="previousPage()" 
+                [disabled]="currentPage() === 1"
+                class="pagination-btn"
+                [class.disabled]="currentPage() === 1">
+                Previous
+              </button>
+              
+              <div class="page-numbers">
+                @for (page of getPageNumbers(); track page) {
+                  @if (page === '...') {
+                    <span class="page-ellipsis">...</span>
+                  } @else {
+                    <button
+                      (click)="goToPage(page)"
+                      [class.active]="currentPage() === page"
+                      class="page-number">
+                      {{ page }}
+                    </button>
+                  }
+                }
+              </div>
+              
+              <button 
+                (click)="nextPage()" 
+                [disabled]="currentPage() === totalPages()"
+                class="pagination-btn"
+                [class.disabled]="currentPage() === totalPages()">
+                Next
+              </button>
+            </div>
+            
+            <div class="pagination-info">
+              Showing {{ (currentPage() - 1) * pageSize() + 1 }} - 
+              {{ Math.min(currentPage() * pageSize(), totalCount()) }} 
+              of {{ totalCount() }} users
+            </div>
+          }
+        }
+      </div>
+
+      @if (message()) {
+        <div class="message-box" [class.error]="isError()">
+          {{ message() }}
+        </div>
+      }
+    </div>
+  </main>
+</div>
+

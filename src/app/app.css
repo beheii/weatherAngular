@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  height: 100vh;
+}
+
+:host:has(app-login),
+:host:has(app-register) {
+  overflow: hidden;
+}
+
+:host:has(app-user-dashboard),
+:host:has(app-admin-dashboard) {
+  overflow: auto;
+}

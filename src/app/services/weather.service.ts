@@ -13,7 +13,8 @@ export class WeatherService {
   getWeatherByCity(city: string): Observable<WeatherResponse> {
     const params = new HttpParams().set('city', city);
     
-    return this.http.get<WeatherResponse>(`${this.apiUrl}/weather/city`, { 
+    return this.http.get<WeatherResponse>(`${this.apiUrl}/weather/city`, {
+      withCredentials: true, 
       params,
       responseType: 'json'
     });

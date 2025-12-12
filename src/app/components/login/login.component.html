@@ -1,0 +1,53 @@
+<div class="login-container">
+  <div class="login-card">
+    <h2>Welcome Back</h2>
+    <p class="subtitle">Sign in to your account</p>
+    <form (ngSubmit)="onLogin()" #loginForm="ngForm">
+      <div class="form-group">
+        <label for="email">Email:</label>
+        <input
+          type="email"
+          id="email"
+          [(ngModel)]="loginData.email"
+          name="email"
+          required
+          email
+          class="form-control"
+          [class.error]="error() && !loginData.email"
+          placeholder="Enter your email"
+        />
+      </div>
+      <div class="form-group">
+        <label for="password">Password:</label>
+        <input
+          type="password"
+          id="password"
+          [(ngModel)]="loginData.password"
+          name="password"
+          required
+          class="form-control"
+          [class.error]="error() && !loginData.password"
+          placeholder="Enter your password"
+        />
+      </div>
+      @if (error()) {
+        <div class="error-message">
+          <span class="error-icon">⚠️</span>
+          {{ error() }}
+        </div>
+      }
+      <button type="submit" [disabled]="loading() || !loginForm.valid" class="btn btn-primary">
+        @if (loading()) {
+          <span class="spinner"></span>
+          Signing in...
+        } @else {
+          Sign In
+        }
+      </button>
+    </form>
+    <p class="switch-mode">
+      Don't have an account? <a (click)="goToRegister()" class="link">Sign Up</a>
+    </p>
+  </div>
+</div>
+

@@ -1,0 +1,60 @@
+<div class="register-container">
+  <div class="register-card">
+    <h2>Create Account</h2>
+    <form (ngSubmit)="onSignUp()" #signupForm="ngForm">
+      <div class="form-group">
+        <label for="email">Email:</label>
+        <input
+          type="email"
+          id="email"
+          [(ngModel)]="signupData.email"
+          name="email"
+          required
+          email
+          class="form-control"
+          [class.error]="error() && !signupData.email"
+          placeholder="Enter your email"
+        />
+      </div>
+      <div class="form-group">
+        <label for="password">Password:</label>
+        <input
+          type="password"
+          id="password"
+          [(ngModel)]="signupData.password"
+          name="password"
+          required
+          minlength="6"
+          class="form-control"
+          [class.error]="error() && !signupData.password"
+          placeholder="Enter your password"
+        />
+        <small class="form-hint">Password must be at least 6 characters</small>
+      </div>
+      @if (error()) {
+        <div class="error-message">
+          <span class="error-icon">⚠️</span>
+          {{ error() }}
+        </div>
+      }
+      @if (success()) {
+        <div class="success-message">
+          <span class="success-icon">✅</span>
+          {{ success() }}
+        </div>
+      }
+      <button type="submit" [disabled]="loading() || !signupForm.valid" class="btn btn-primary">
+        @if (loading()) {
+          <span class="spinner"></span>
+          Signing up...
+        } @else {
+          Sign Up
+        }
+      </button>
+    </form>
+    <p class="switch-mode">
+      Already have an account? <a (click)="goToLogin()" class="link">Sign In</a>
+    </p>
+  </div>
+</div>
+
