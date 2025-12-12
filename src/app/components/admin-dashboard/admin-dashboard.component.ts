@@ -1,6 +1,9 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { Router, NavigationEnd } from '@angular/router';
+import { filter, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 
 interface User {
@@ -25,9 +28,11 @@ interface PagedResponse<T> {
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.css'
 })
-export class AdminDashboardComponent implements OnInit {
+export class AdminDashboardComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);
+  private router = inject(Router);
   authService = inject(AuthService);
+  private destroy$ = new Subject<void>();
   message = signal<string | null>(null);
   isError = signal(false);
   
@@ -38,11 +43,80 @@ export class AdminDashboardComponent implements OnInit {
   totalCount = signal(0);
   totalPages = signal(0);
   isLoading = signal(false);
+  private isUpdatingUrl = false; // Prevent infinite loops
   
   Math = Math;
 
   ngOnInit() {
-    this.loadUsers();
+    // Read initial page from URL and load users
+    this.readPageFromUrl(true);
+    
+    this.router.events
+      .pipe(
+        filter(event => event instanceof NavigationEnd),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.readPageFromUrl(true);
+      });
+    
+    // Listen for browser back/forward buttons 
+    window.addEventListener('popstate', this.handlePopState);
+  }
+
+  private handlePopState = () => {
+    this.readPageFromUrl(true);
+  }
+
+  ngOnDestroy() {
+    window.removeEventListener('popstate', this.handlePopState);
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private readPageFromUrl(loadUsers: boolean = false) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const pageParam = urlParams.get('page');
+    const page = pageParam ? parseInt(pageParam, 10) : 1;
+    
+    if (page >= 1 && page !== this.currentPage() && !this.isUpdatingUrl) {
+      this.currentPage.set(page);
+      if (loadUsers) {
+        this.loadUsers();
+      }
+    } else if (loadUsers && !this.isUpdatingUrl) {
+      // If page didn't change but we need to load, load users
+      this.loadUsers();
+    }
+  }
+
+  private updateUrl(page: number) {
+    if (this.isUpdatingUrl) return;
+    
+    this.isUpdatingUrl = true;
+    const url = new URL(window.location.href);
+    const currentPageParam = url.searchParams.get('page');
+    const currentPageFromUrl = currentPageParam ? parseInt(currentPageParam, 10) : 1;
+    
+    // Only update URL if page actually changed
+    if (page === currentPageFromUrl) {
+      this.isUpdatingUrl = false;
+      return;
+    }
+    
+    if (page > 1) {
+      url.searchParams.set('page', page.toString());
+    } else {
+      url.searchParams.delete('page');
+    }
+    
+
+    window.history.pushState({ page }, '', url.toString());
+    
+    // Reset flag after a short delay to allow URL reading
+    setTimeout(() => {
+      this.isUpdatingUrl = false;
+    }, 100);
   }
 
   loadUsers() {
@@ -73,6 +147,7 @@ export class AdminDashboardComponent implements OnInit {
     // Only proceed if page is a number
     if (typeof page === 'number' && page >= 1 && page <= this.totalPages()) {
       this.currentPage.set(page);
+      this.updateUrl(page);
       this.loadUsers();
     }
   }
