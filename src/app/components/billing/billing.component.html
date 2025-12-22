@@ -1,0 +1,37 @@
+<div class="billing-container">
+  <div class="billing-header">
+    <a routerLink="/" class="back-link">← Back to Dashboard</a>
+  </div>
+
+  @if (loading()) {
+    <div class="loading">
+      <p>Loading subscription status...</p>
+    </div>
+  } @else {
+    <div class="pricing-section">
+      <h2>Subscribe to Weather Forecast</h2>
+      <div class="plan-card">
+        <h3>Premium Plan</h3>
+        <p class="plan-description">Get full access to premium weather forecasts and features</p>
+        <div class="action-buttons">
+          <button 
+            (click)="manageBilling()" 
+            [disabled]="processing()"
+            class="btn btn-primary btn-large">
+            @if (processing()) {
+              Opening...
+            } @else {
+              Manage Billing
+            }
+          </button>
+        </div>
+        @if (error()) {
+          <div class="error-banner">
+            <p>{{ error() }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+

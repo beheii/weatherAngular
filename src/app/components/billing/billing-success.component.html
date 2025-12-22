@@ -1,0 +1,23 @@
+<div class="success-container">
+  <div class="success-card">
+    <h1>Payment Successful!</h1>
+    <p class="success-message">
+      Your subscription has been activated successfully. You now have full access to all features.
+    </p>
+    
+    @if (!loading && subscriptionStatus) {
+      <div class="subscription-info">
+        <p><strong>Status:</strong> {{ subscriptionStatus.status | titlecase }}</p>
+        @if (subscriptionStatus.status === 'active') {
+          <p class="active-badge">Your subscription is now active!</p>
+        }
+      </div>
+    }
+    
+    <div class="action-buttons">
+      <button (click)="goToDashboard()" class="btn btn-primary">Go to Dashboard</button>
+      <button (click)="goToBilling()" class="btn btn-secondary">Manage Billing</button>
+    </div>
+  </div>
+</div>
+

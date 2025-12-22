@@ -29,27 +29,37 @@ export class RegisterComponent {
     
     this.authService.register(this.signupData).subscribe({
       next: (response) => {
-        this.loading.set(false);
-        this.success.set('Account created successfully! Redirecting to login...');
-        // Clear form
-        this.signupData = { email: '', password: '' };
-        // Redirect to login after 2 seconds
-        setTimeout(() => {
-          this.goToLogin();
-        }, 2000);
+        // after successful registration, automatically log in the user
+        this.success.set('Account created successfully! Logging you in...');
+        
+        // auto-login with the same credentials
+        this.authService.login({
+          email: this.signupData.email,
+          password: this.signupData.password
+        }).subscribe({
+          next: () => {
+            this.loading.set(false);
+          },
+          error: (loginErr) => {
+            this.loading.set(false);
+            // if auto-login fails, redirect to login page
+            this.success.set('Account created! Please log in.');
+            setTimeout(() => {
+              this.goToLogin();
+            }, 2000);
+          }
+        });
       },
       error: (err) => {
         this.loading.set(false);
         let errorMsg = 'Sign up failed';
         
         if (err.error) {
-          // Handle object error response
           if (typeof err.error === 'object') {
             errorMsg = err.error.errors 
               ? Object.values(err.error.errors).flat().join(', ')
               : err.error.message || err.error.detail || errorMsg;
           } 
-          // Handle string error response
           else if (typeof err.error === 'string') {
             errorMsg = err.error;
           }

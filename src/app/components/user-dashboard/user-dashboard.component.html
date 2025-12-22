@@ -1,10 +1,45 @@
 <div class="user-dashboard">
   <header class="dashboard-header">
     <div class="user-info">
-      <span class="welcome-text">Welcome, {{ authService.currentUser()?.email }} </span>
+      <div class="welcome-section">
+        <span class="welcome-text">Welcome, {{ authService.currentUser()?.email }} </span>
+        @if (!loadingSubscription() && subscription()) {
+          @if (subscription()!.status === 'active') {
+            <button class="status-badge status-active" disabled>
+              {{ getStatusText(subscription()!.status) }}
+            </button>
+          }
+          @else if (subscription()!.status === 'trialing'
+            && subscription()!.daysRemaining !== null
+            && subscription()!.daysRemaining !== undefined) {
+            <button class="status-badge status-active" disabled>Trial</button>
+            <span class="trial-days">
+              {{ subscription()!.daysRemaining }}
+              {{ subscription()!.daysRemaining === 1 ? 'day' : 'days' }} left
+            </span>
+          }
+          @else if (subscription()!.status === 'canceled' || subscription()!.status === 'past_due') {
+            <button class="status-badge status-canceled" disabled>
+              {{ getStatusText(subscription()!.status) }}
+            </button>
+          }
+        }
+      </div>
+      
+      @if (loadingSubscription()) {
+        <div class="header-subscription-details loading">Loading...</div>
+      }
+      
+      <div class="header-actions">
+        @if (subscription()?.status === 'canceled') {
+          <button (click)="renewSubscription()" class="btn-renew-subscription">Subscribe</button>
+        }
+        <button (click)="manageBilling()" class="btn-manage-billing">Manage Billing</button>
       <button (click)="logout()" class="btn-logout">Logout</button>
+      </div>
     </div>
   </header>
+  
   <main class="dashboard-content">
     <app-weather />
   </main>
