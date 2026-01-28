@@ -22,12 +22,13 @@
                   <th>ID</th>
                   <th>Email</th>
                   <th>Role</th>
+                  <th>Subscription Status</th>
                 </tr>
               </thead>
               <tbody>
                 @if (users().length === 0) {
                   <tr>
-                    <td colspan="4" class="no-data">No users found</td>
+                    <td colspan="5" class="no-data">No users found</td>
                   </tr>
                 } @else {
                   @for (user of users(); track user.userId; let i = $index) {
@@ -39,6 +40,21 @@
                         <span class="role-badge" [class.admin]="user.role === 'Admin'">
                           {{ user.role }}
                         </span>
+                      </td>
+                      <td>
+                        <div [class]="getSubscriptionBadgeClass(user.subscription)">
+                          {{ getSubscriptionDisplayText(user.subscription) }}
+                        </div>
+                        @if (user.subscription?.inTrial && user.subscription?.trialEnd) {
+                          <div class="subscription-details">
+                            Trial ends: {{ user.subscription?.trialEnd | date:'short' }}
+                          </div>
+                        }
+                        @if (user.subscription?.cancelAt) {
+                          <div class="subscription-details">
+                            Cancels: {{ user.subscription?.cancelAt | date:'short' }}
+                          </div>
+                        }
                       </td>
                     </tr>
                   }

@@ -234,3 +234,54 @@ h2 {
   margin-top: 0.5rem;
 }
 
+/* Subscription Status Badge Styles */
+.subscription-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.subscription-badge.active {
+  background-color: #4caf50;
+  color: white;
+}
+
+.subscription-badge.trial {
+  background-color: #2196f3;
+  color: white;
+}
+
+.subscription-badge.active-canceling {
+  background-color: #ff9800;
+  color: white;
+}
+
+.subscription-badge.warning {
+  background-color: #ff9800;
+  color: white;
+}
+
+.subscription-badge.canceled {
+  background-color: #f44336;
+  color: white;
+}
+
+.subscription-badge.no-subscription {
+  background-color: #e0e0e0;
+  color: #666;
+}
+
+.subscription-badge.unknown {
+  background-color: #9e9e9e;
+  color: white;
+}
+
+.subscription-details {
+  font-size: 0.75rem;
+  color: #666;
+  margin-top: 4px;
+}
+

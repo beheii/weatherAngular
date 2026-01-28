@@ -6,10 +6,22 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 
+interface SubscriptionStatus {
+  hasSubscription: boolean;
+  status: string | null;
+  inTrial: boolean;
+  daysRemaining: number | null;
+  trialStart: string | null;
+  trialEnd: string | null;
+  cancelAt: string | null;
+  requiresPayment: boolean;
+}
+
 interface User {
   userId: number;
   email: string;
   role: string;
+  subscription?: SubscriptionStatus;
 }
 
 interface PagedResponse<T> {
@@ -85,7 +97,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         this.loadUsers();
       }
     } else if (loadUsers && !this.isUpdatingUrl) {
-      // If page didn't change but we need to load, load users
+      // If page didn't change but we need to load users
       this.loadUsers();
     }
   }
@@ -168,7 +180,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     const current = this.currentPage();
     const total = this.totalPages();
     const pages: (number | string)[] = [];
-    
+
     if (total <= 2) {
       // Show all pages if 2 (7) or fewer
       for (let i = 1; i <= total; i++) {
@@ -177,28 +189,90 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     } else {
       // Always show first page
       pages.push(1);
-      
+
       if (current > 3) {
         pages.push('...');
       }
-      
+
       // Show pages around current page
       const start = Math.max(2, current - 1);
       const end = Math.min(total - 1, current + 1);
-      
+
       for (let i = start; i <= end; i++) {
         pages.push(i);
       }
-      
+
       if (current < total - 2) {
         pages.push('...');
       }
-      
+
       // Always show last page
       pages.push(total);
     }
-    
+
     return pages;
+  }
+
+  getSubscriptionDisplayText(subscription?: SubscriptionStatus): string {
+    if (!subscription || !subscription.hasSubscription) {
+      return 'No Subscription';
+    }
+
+    const status = subscription.status?.toLowerCase();
+
+    if (subscription.inTrial && subscription.daysRemaining !== null) {
+      return `Trial (${subscription.daysRemaining} days left)`;
+    }
+
+    if (status === 'trialing' && !subscription.inTrial) {
+      return 'Trial Expired';
+    }
+
+    if (status === 'active') {
+      if (subscription.cancelAt) {
+        const cancelDate = new Date(subscription.cancelAt);
+        return `Active (Cancels ${cancelDate.toLocaleDateString()})`;
+      }
+      return 'Active';
+    }
+
+    if (status === 'past_due') {
+      return 'Past Due';
+    }
+
+    if (status === 'canceled') {
+      return 'Canceled';
+    }
+
+    return status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Unknown';
+  }
+
+  getSubscriptionBadgeClass(subscription?: SubscriptionStatus): string {
+    if (!subscription || !subscription.hasSubscription) {
+      return 'subscription-badge no-subscription';
+    }
+
+    const status = subscription.status?.toLowerCase();
+
+    if (subscription.inTrial) {
+      return 'subscription-badge trial';
+    }
+
+    if (status === 'active') {
+      return subscription.cancelAt
+        ? 'subscription-badge active-canceling'
+        : 'subscription-badge active';
+    }
+
+    if (status === 'past_due' || (status === 'trialing' && !subscription.inTrial)) {
+      return 'subscription-badge warning';
+    }
+
+    if (status === 'canceled') {
+      return 'subscription-badge canceled';
+    }
+
+    return 'subscription-badge unknown';
   }
 
   logout() {
