@@ -1,6 +1,7 @@
 import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -137,7 +138,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     const size = this.pageSize();
     
     this.http.get<PagedResponse<User>>(
-      `http://localhost:5009/api/users?pageNumber=${page}&pageSize=${size}`,
+      `${environment.apiUrl}/users?pageNumber=${page}&pageSize=${size}`,
       { withCredentials: true }
     ).subscribe({
       next: (response) => {

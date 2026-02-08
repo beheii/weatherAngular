@@ -1,6 +1,7 @@
 import { Injectable, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 import { Observable, tap, catchError, throwError, switchMap, of } from 'rxjs';
 
 interface LoginDto {
@@ -38,7 +39,7 @@ interface MeResponse {
 export class AuthService {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
-  private readonly API_URL = 'http://localhost:5009/api';
+  private readonly API_URL = environment.apiUrl;
   private readonly USER_KEY = 'user_data';
   
   isAuthenticated = signal<boolean>(false);
