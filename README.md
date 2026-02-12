@@ -1,59 +1,57 @@
-# AngularWeatherApp
+# Frontend of weather forecast application
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.0.
+Frontend for a weather application with authentication and subscription billing. Works with the [weatherapp](../weatherapp) backend API.
 
-## Development server
+## Tech Stack
 
-To start a local development server, run:
+- Angular 21
+- Angular SSR 
+- RxJS
+- Environment-based API configuration
 
-```bash
-ng serve
-```
+## Prerequisites
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Node.js (LTS)
+- npm
+- Running [weatherapp](../weatherapp) backend (for full functionality)
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Getting Started
 
 ```bash
-ng generate --help
+npm install
+npm start
 ```
 
-## Building
+The app runs at `http://localhost:4200`. The backend API URL is configured in `environment.apiUrl` (default: `http://localhost:5009/api`).
 
-To build the project run:
+## Configuration
 
-```bash
-ng build
-```
+| Environment | File | apiUrl |
+|-------------|------|--------|
+| Development | `src/environments/environment.ts` | `http://localhost:5009/api` |
+| Production | `src/environments/environment.prod.ts` | Points to deployed API |
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Production builds use file replacement to inject the correct environment.
 
-## Running unit tests
+## Features
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+- Weather search by city (OpenWeatherMap via backend)
+- User authentication (login, register, logout)
+- Subscription billing (Stripe via backend)
+- Admin dashboard (user management)
+- User dashboard (subscription status)
 
-```bash
-ng test
-```
+## Project Structure
 
-## Running end-to-end tests
+| Folder | Description |
+|--------|-------------|
+| src/app/components | Login, Register, Weather, Billing, Admin/User dashboards |
+| src/app/services | Auth, Billing, Weather, auth interceptor |
+| src/app/models | Weather model |
+| src/environments | Dev and prod API configuration |
 
-For end-to-end (e2e) testing, run:
 
-```bash
-ng e2e
-```
+## Deployment
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+- Deployed to **Azure Static Web Apps** via GitHub Actions on push to `main`
 
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
