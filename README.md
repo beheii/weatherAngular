@@ -1,6 +1,6 @@
 # Frontend of weather forecast application
 
-Frontend for a weather application with authentication and subscription billing. Works with the [weatherapp](../weatherapp) backend API.
+Frontend for a weather application with authentication and subscription billing. Works with the [weatherapp](https://github.com/beheii/weatherBack) backend API.
 
 ## Tech Stack
 
@@ -13,7 +13,7 @@ Frontend for a weather application with authentication and subscription billing.
 
 - Node.js (LTS)
 - npm
-- Running [weatherapp](../weatherapp) backend (for full functionality)
+- Running [weatherapp](https://github.com/beheii/weatherBack) backend (for full functionality)
 
 ## Getting Started
 
@@ -21,17 +21,6 @@ Frontend for a weather application with authentication and subscription billing.
 npm install
 npm start
 ```
-
-The app runs at `http://localhost:4200`. The backend API URL is configured in `environment.apiUrl` (default: `http://localhost:5009/api`).
-
-## Configuration
-
-| Environment | File | apiUrl |
-|-------------|------|--------|
-| Development | `src/environments/environment.ts` | `http://localhost:5009/api` |
-| Production | `src/environments/environment.prod.ts` | Points to deployed API |
-
-Production builds use file replacement to inject the correct environment.
 
 ## Features
 
