@@ -1,6 +1,6 @@
 # Frontend of weather forecast application
 
-Frontend for a weather application with authentication and subscription billing. Works with the [weatherapp](https://github.com/beheii/weatherBack) backend API.
+Frontend for a weather application with authentication and subscription billing. Works with the [backend](https://github.com/beheii/weatherBack) backend API.
 
 ## Tech Stack
 
